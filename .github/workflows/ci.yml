@@ -1,4 +1,4 @@
-name: CI/CD TP4
+name: CI/CD TP5
 
 on:
   push:
@@ -9,8 +9,8 @@ on:
       - main
 
 jobs:
-  build-and-analyze:
-    name: Build, Test and Analyze
+  build-test-analyze-docker:
+    name: Build, Test, Analyze and Docker
     runs-on: ubuntu-latest
 
     steps:
@@ -44,7 +44,13 @@ jobs:
           APP_MASTER_KEY: test_master_key_for_ci_only_32chars!
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: mvn -B verify sonar:sonar
-          -Dsonar.projectKey=anneso09_auth-tp4
+          -Dsonar.projectKey=anneso09_auth-tp5
           -Dsonar.organization=anneso09-1
           -Dsonar.host.url=https://sonarcloud.io
           -Dsonar.qualitygate.wait=true
+
+      - name: Build Docker image
+        run: docker build -t cdwfs-auth-app .
+
+      - name: Verify Docker image exists
+        run: docker images cdwfs-auth-app
