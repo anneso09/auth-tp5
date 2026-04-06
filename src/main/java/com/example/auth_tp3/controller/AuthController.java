@@ -121,4 +121,34 @@ public class AuthController {
 
         return ResponseEntity.ok(response);
     }
+
+    // ===================================
+// CHANGEMENT DE MOT DE PASSE
+// PUT /api/auth/change-password
+// ===================================
+
+    /**
+     * Endpoint de changement de mot de passe.
+     * L'utilisateur doit fournir son ancien mot de passe pour valider
+     * son identité avant de pouvoir changer.
+     *
+     * @param request Le JSON avec email, oldPassword, newPassword, confirmPassword
+     * @return 200 OK si succès, 400/401 si erreur
+     */
+    @PutMapping("/auth/change-password")
+    public ResponseEntity<Map<String, Object>> changePassword(
+            @RequestBody ChangePasswordRequest request) throws Exception {
+
+        authService.changePassword(
+                request.getEmail(),
+                request.getOldPassword(),
+                request.getNewPassword(),
+                request.getConfirmPassword()
+        );
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("message", "Mot de passe changé avec succès");
+
+        return ResponseEntity.ok(response);
+    }
 }

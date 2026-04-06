@@ -153,6 +153,81 @@ public class AuthService {
     }
 
     // ===================================
+// CHANGEMENT DE MOT DE PASSE
+// ===================================
+
+    /**
+     * Change le mot de passe d'un utilisateur authentifié.
+     *
+     * Processus :
+     * 1. Vérifie que l'utilisateur existe
+     * 2. Déchiffre l'ancien mot de passe et vérifie qu'il est correct
+     * 3. Vérifie que newPassword = confirmPassword
+     * 4. Vérifie les règles de sécurité du nouveau mot de passe
+     * 5. Chiffre le nouveau mot de passe avec la Master Key
+     * 6. Met à jour en base
+     *
+     * @param email           Email de l'utilisateur
+     * @param oldPassword     Ancien mot de passe en clair
+     * @param newPassword     Nouveau mot de passe en clair
+     * @param confirmPassword Confirmation du nouveau mot de passe
+     */
+    public void changePassword(String email, String oldPassword,
+                               String newPassword, String confirmPassword) throws Exception {
+
+        // ÉTAPE 1 : l'utilisateur existe ?
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new InvalidInputException("Utilisateur introuvable"));
+
+        // ÉTAPE 2 : l'ancien mot de passe est-il correct ?
+        // On déchiffre le mot de passe stocké et on compare
+        String storedPassword = encryptionService.decrypt(user.getPasswordEncrypted());
+        if (!storedPassword.equals(oldPassword)) {
+            throw new AuthenticationFailedException("Ancien mot de passe incorrect");
+        }
+
+        // ÉTAPE 3 : newPassword = confirmPassword ?
+        if (!newPassword.equals(confirmPassword)) {
+            throw new InvalidInputException("Les mots de passe ne correspondent pas");
+        }
+
+        // ÉTAPE 4 : le nouveau mot de passe respecte les règles ?
+        validatePasswordStrength(newPassword);
+
+        // ÉTAPE 5 : chiffre le nouveau mot de passe avec la Master Key
+        String encryptedNewPassword = encryptionService.encrypt(newPassword);
+
+        // ÉTAPE 6 : met à jour en base
+        user.setPasswordEncrypted(encryptedNewPassword);
+        userRepository.save(user);
+    }
+
+    /**
+     * Vérifie que le mot de passe respecte les règles de sécurité.
+     * Minimum 12 caractères, une majuscule, une minuscule,
+     * un chiffre et un caractère spécial.
+     *
+     * @param password Le mot de passe à valider
+     */
+    private void validatePasswordStrength(String password) {
+        if (password == null || password.length() < 12) {
+            throw new InvalidInputException("Le mot de passe doit faire au moins 12 caractères");
+        }
+        if (!password.matches(".*[A-Z].*")) {
+            throw new InvalidInputException("Le mot de passe doit contenir au moins une majuscule");
+        }
+        if (!password.matches(".*[a-z].*")) {
+            throw new InvalidInputException("Le mot de passe doit contenir au moins une minuscule");
+        }
+        if (!password.matches(".*[0-9].*")) {
+            throw new InvalidInputException("Le mot de passe doit contenir au moins un chiffre");
+        }
+        if (!password.matches(".*[!@#$%^&*()_+\\-=\\[\\]{};':\"\\\\|,.<>/?].*")) {
+            throw new InvalidInputException("Le mot de passe doit contenir au moins un caractère spécial");
+        }
+    }
+
+    // ===================================
     // MÉTHODE PRIVÉE — CALCUL HMAC
     // ===================================
 
