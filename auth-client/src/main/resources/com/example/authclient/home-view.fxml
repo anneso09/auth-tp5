@@ -61,6 +61,12 @@
                style="-fx-font-size: 12px;"
                wrapText="true"/>
     </VBox>
+    <!-- BOUTON CHANGEMENT MOT DE PASSE -->
+    <Button text="Changer mon mot de passe"
+            onAction="#handleChangePassword"
+            style="-fx-background-color: #e67e22; -fx-text-fill: white;
+               -fx-pref-width: 250px; -fx-pref-height: 35px;
+               -fx-font-size: 13px; -fx-cursor: hand;"/>
 
     <!-- BOUTON DÉCONNEXION -->
     <Button text="Se déconnecter"

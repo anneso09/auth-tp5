@@ -122,4 +122,34 @@ public class ApiService {
 
         return httpClient.send(request, HttpResponse.BodyHandlers.ofString());
     }
+
+    // ===================================
+// CHANGEMENT DE MOT DE PASSE
+// ===================================
+
+    /**
+     * Envoie une requête de changement de mot de passe.
+     * PUT /api/auth/change-password
+     *
+     * @param email           Email de l'utilisateur
+     * @param oldPassword     Ancien mot de passe en clair
+     * @param newPassword     Nouveau mot de passe en clair
+     * @param confirmPassword Confirmation du nouveau mot de passe
+     * @return La réponse du serveur
+     */
+    public HttpResponse<String> changePassword(String email, String oldPassword,
+                                               String newPassword, String confirmPassword) throws Exception {
+        String json = String.format(
+                "{\"email\":\"%s\",\"oldPassword\":\"%s\",\"newPassword\":\"%s\",\"confirmPassword\":\"%s\"}",
+                email, oldPassword, newPassword, confirmPassword
+        );
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(BASE_URL + "/api/auth/change-password"))
+                .header("Content-Type", "application/json")
+                .PUT(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8))
+                .build();
+
+        return httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+    }
 }

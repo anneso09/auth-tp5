@@ -54,6 +54,13 @@ public class HomeController {
             meMessage.setStyle("-fx-text-fill: #e74c3c;");
         }
     }
+    /**
+     * Navigue vers l'écran de changement de mot de passe.
+     */
+    @FXML
+    private void handleChangePassword() throws Exception {
+        MainApp.switchScene("change-password-view.fxml");
+    }
 
     /**
      * Retourne à l'écran de connexion.
