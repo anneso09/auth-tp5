@@ -39,6 +39,10 @@ public class EncryptionService {
     // ${APP_MASTER_KEY} = Spring lit la variable d'environnement APP_MASTER_KEY
     private final SecretKey masterKey;
 
+    // SecureRandom est thread-safe et coûteux à créer
+    // On le crée une seule fois et on le réutilise
+    private final SecureRandom secureRandom = new SecureRandom();
+
     /**
      * Constructeur — vérifie que la Master Key est présente au démarrage.
      * Si APP_MASTER_KEY est absente → l'application refuse de démarrer.
@@ -73,7 +77,7 @@ public class EncryptionService {
         // Sans IV aléatoire, deux mots de passe identiques donneraient
         // le même résultat chiffré — ce serait une faille de sécurité
         byte[] iv = new byte[GCM_IV_LENGTH];
-        new SecureRandom().nextBytes(iv);
+        secureRandom.nextBytes(iv);
 
         // Configure le chiffrement AES-GCM
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
