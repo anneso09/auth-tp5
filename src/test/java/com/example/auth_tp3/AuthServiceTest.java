@@ -324,6 +324,129 @@ class AuthServiceTest {
         assertTrue(nonce.getConsumed());
     }
 
+
+    // ===================================
+// TESTS CHANGEMENT MOT DE PASSE — TP5
+// ===================================
+
+    @Test
+    void changePassword_OK() throws Exception {
+        // ARRANGE
+        when(userRepository.findByEmail(TEST_EMAIL)).thenReturn(Optional.of(testUser));
+        when(encryptionService.decrypt(ENCRYPTED_PASSWORD)).thenReturn(TEST_PASSWORD);
+        when(encryptionService.encrypt("NouveauMotDePasse123!")).thenReturn("v1:nouveau:chiffre");
+        when(userRepository.save(any(User.class))).thenReturn(testUser);
+
+        // ACT — ne doit pas lancer d'exception
+        assertDoesNotThrow(() ->
+                authService.changePassword(
+                        TEST_EMAIL,
+                        TEST_PASSWORD,
+                        "NouveauMotDePasse123!",
+                        "NouveauMotDePasse123!"
+                )
+        );
+
+        // Vérifie que le nouveau mot de passe a été chiffré et sauvegardé
+        verify(encryptionService, times(1)).encrypt("NouveauMotDePasse123!");
+        verify(userRepository, times(1)).save(any(User.class));
+    }
+
+    @Test
+    void changePassword_KO_ancien_mot_de_passe_incorrect() throws Exception {
+        when(userRepository.findByEmail(TEST_EMAIL)).thenReturn(Optional.of(testUser));
+        // Le mot de passe stocké est TEST_PASSWORD
+        when(encryptionService.decrypt(ENCRYPTED_PASSWORD)).thenReturn(TEST_PASSWORD);
+
+        // On envoie un mauvais ancien mot de passe
+        assertThrows(AuthenticationFailedException.class, () ->
+                authService.changePassword(
+                        TEST_EMAIL,
+                        "MauvaisMotDePasse123!",
+                        "NouveauMotDePasse123!",
+                        "NouveauMotDePasse123!"
+                )
+        );
+    }
+
+    @Test
+    void changePassword_KO_confirmation_differente() throws Exception {
+        when(userRepository.findByEmail(TEST_EMAIL)).thenReturn(Optional.of(testUser));
+        when(encryptionService.decrypt(ENCRYPTED_PASSWORD)).thenReturn(TEST_PASSWORD);
+
+        // newPassword != confirmPassword
+        assertThrows(InvalidInputException.class, () ->
+                authService.changePassword(
+                        TEST_EMAIL,
+                        TEST_PASSWORD,
+                        "NouveauMotDePasse123!",
+                        "MotDePasseDifferent123!"
+                )
+        );
+    }
+
+    @Test
+    void changePassword_KO_mot_de_passe_trop_faible() throws Exception {
+        when(userRepository.findByEmail(TEST_EMAIL)).thenReturn(Optional.of(testUser));
+        when(encryptionService.decrypt(ENCRYPTED_PASSWORD)).thenReturn(TEST_PASSWORD);
+
+        // Nouveau mot de passe trop court
+        assertThrows(InvalidInputException.class, () ->
+                authService.changePassword(
+                        TEST_EMAIL,
+                        TEST_PASSWORD,
+                        "court",
+                        "court"
+                )
+        );
+    }
+
+    @Test
+    void changePassword_KO_utilisateur_inexistant() {
+        when(userRepository.findByEmail("inconnu@mail.com")).thenReturn(Optional.empty());
+
+        assertThrows(InvalidInputException.class, () ->
+                authService.changePassword(
+                        "inconnu@mail.com",
+                        TEST_PASSWORD,
+                        "NouveauMotDePasse123!",
+                        "NouveauMotDePasse123!"
+                )
+        );
+    }
+
+    @Test
+    void changePassword_KO_sans_majuscule() throws Exception {
+        when(userRepository.findByEmail(TEST_EMAIL)).thenReturn(Optional.of(testUser));
+        when(encryptionService.decrypt(ENCRYPTED_PASSWORD)).thenReturn(TEST_PASSWORD);
+
+        // Pas de majuscule
+        assertThrows(InvalidInputException.class, () ->
+                authService.changePassword(
+                        TEST_EMAIL,
+                        TEST_PASSWORD,
+                        "nouveaumotdepasse123!",
+                        "nouveaumotdepasse123!"
+                )
+        );
+    }
+
+    @Test
+    void changePassword_KO_sans_caractere_special() throws Exception {
+        when(userRepository.findByEmail(TEST_EMAIL)).thenReturn(Optional.of(testUser));
+        when(encryptionService.decrypt(ENCRYPTED_PASSWORD)).thenReturn(TEST_PASSWORD);
+
+        // Pas de caractère spécial
+        assertThrows(InvalidInputException.class, () ->
+                authService.changePassword(
+                        TEST_EMAIL,
+                        TEST_PASSWORD,
+                        "NouveauMotDePasse123",
+                        "NouveauMotDePasse123"
+                )
+        );
+    }
+
     // ===================================
     // MÉTHODE UTILITAIRE
     // ===================================
